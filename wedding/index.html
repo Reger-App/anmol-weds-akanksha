@@ -6,8 +6,10 @@
   let awaitingFirstTap = true;
 
   function playMusic() {
-    audio.play().catch(() => {
-      toggle.textContent = '♫ Play music';
+    audio.play().catch((error) => {
+      if (error.name === 'NotAllowedError' && awaitingFirstTap) {
+        toggle.textContent = '♫ Tap to play music';
+      }
     });
   }
 
@@ -19,20 +21,19 @@
     toggle.textContent = '♫ Play music';
   });
   audio.addEventListener('error', () => {
+    awaitingFirstTap = false;
     toggle.disabled = true;
     toggle.textContent = 'Music unavailable';
   });
   toggle.addEventListener('click', () => {
-    awaitingFirstTap = false;
     if (audio.paused) {
       playMusic();
     } else {
       audio.pause();
     }
   });
-  document.addEventListener('click', () => {
-    if (awaitingFirstTap && audio.paused) {
-      awaitingFirstTap = false;
+  document.addEventListener('click', (event) => {
+    if (awaitingFirstTap && audio.paused && !toggle.contains(event.target)) {
       playMusic();
     }
   });
